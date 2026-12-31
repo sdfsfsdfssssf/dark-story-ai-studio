@@ -2,36 +2,42 @@
 
 Dự án công khai mã nguồn cho nền tảng tạo nội dung truyện kinh dị bằng nhiều vai trò AI Agent.
 
-## Tình trạng hiện tại: AI Agent v1 (Beta)
+## AI Agent v1 (Beta)
 
 - Giao diện web tiếng Việt, responsive.
 - 9 vai trò AI chạy tuần tự qua Cloudflare Workers AI.
-- Đầu ra gồm ý tưởng, kịch bản, biên tập, phân tích tính xác thực, storyboard, âm thanh, timeline dựng, metadata xuất bản và phân tích kênh.
+- Kết quả gồm kịch bản, biên tập, kiểm tra yêu cầu xác minh, storyboard, âm thanh, timeline dựng và metadata xuất bản.
 - Chưa có lưu trữ lịch sử lâu dài, tạo file video/âm thanh, nghiên cứu web có trích dẫn, lịch chạy tự động hoặc đăng YouTube/TikTok.
 
-## Triển khai Cloudflare Worker
+## Tự động triển khai
 
-1. Mở Cloudflare Dashboard → Workers & Pages.
-2. Chọn Worker hiện có hoặc tạo Worker mới.
-3. Dán toàn bộ nội dung `worker.js` vào trình soạn thảo code.
-4. Trong Settings → Bindings, thêm **Workers AI** với biến tên chính xác là `AI`.
-5. Deploy.
-6. Mở `/api/health` trên tên miền Worker. Cần thấy `"ai":true`.
+Repository đã có cấu hình Wrangler và GitHub Actions. Mỗi lần push lên nhánh `main`, GitHub Actions sẽ deploy Worker bằng Cloudflare Wrangler.
 
-Model mặc định trong mã: `@cf/zai-org/glm-4.7-flash`. Nếu model không khả dụng trên tài khoản, chọn model đang được Cloudflare Workers AI hỗ trợ và sửa hằng số `MODEL`.
+Cần thêm 2 GitHub Actions Secrets tại **Settings → Secrets and variables → Actions**:
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+
+Tạo API Token trong Cloudflare với template **Edit Cloudflare Workers**, giới hạn đúng tài khoản cần deploy. Không đưa token vào mã nguồn hoặc chat.
+
+## Cấu hình Cloudflare
+
+- Worker name: `dark-story-ai-studio`
+- Entrypoint: `worker.js`
+- Workers AI binding: `AI` (đã khai báo trong `wrangler.jsonc`).
+- workers.dev: bật.
+
+Sau khi thêm Secrets, vào tab **Actions** của GitHub và chạy workflow **Deploy DARK STORY AI STUDIO** bằng **Run workflow**, hoặc push commit mới lên `main`.
+
+## Kiểm tra
+
+Mở `https://dark-story-ai-studio.toutec-co-jp.workers.dev/api/health`. Kết quả cần có `"ai":true`. Sau đó mở trang gốc và chạy thử một chủ đề ngắn.
 
 ## Chi phí và an toàn
 
-- Ưu tiên gói miễn phí; hạn mức và giá có thể thay đổi theo Cloudflare. Kiểm tra bảng giá/usage hiện hành trước khi chạy thường xuyên.
-- Không bật thanh toán hoặc nâng cấp tự động nếu chưa được chủ dự án cho phép.
-- Không commit API token, mật khẩu, cookie, mã 2FA hoặc thông tin bí mật.
-- Kịch bản do AI tạo cần được con người kiểm tra, đặc biệt các nội dung được giới thiệu là sự kiện có thật.
-- Không tự động xuất bản nội dung trong phiên bản này.
+Workers AI sử dụng hạn mức và có thể phát sinh phí theo chính sách Cloudflare hiện hành. Kiểm tra usage và giới hạn chi tiêu trong Dashboard; không nâng cấp hoặc bật thanh toán nếu chưa được chủ dự án cho phép. Không có cam kết mọi lượt chạy đều miễn phí.
 
-## Chạy thử
-
-Nhập một ý tưởng tối thiểu 8 ký tự trên giao diện và nhấn **Chạy 9 AI Agent**.
+Nội dung AI cần được con người kiểm tra trước khi xuất bản. Researcher trong bản này không tự xác minh sự kiện bằng nguồn web. Phiên bản hiện tại không tự đăng YouTube/TikTok.
 
 ## License
 
-Chưa chỉ định license. Việc repository công khai không tự động cấp quyền sử dụng, sửa đổi hoặc phân phối lại. Chủ dự án cần chọn và thêm file LICENSE nếu muốn cấp phép mã nguồn mở.
+Chưa chỉ định license. Repository công khai không tự động cấp quyền sử dụng, sửa đổi hoặc phân phối lại. Thêm file LICENSE nếu muốn cấp phép mã nguồn mở.
