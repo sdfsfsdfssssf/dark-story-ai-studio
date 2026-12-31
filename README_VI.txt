@@ -1,31 +1,58 @@
-# DARK STORY AI STUDIO — AI Agent v1 (Cloudflare Workers)
+DARK STORY AI STUDIO — AI Agent v1 (Beta)
 
-## Phiên bản này làm được gì?
-- Có 9 Agent AI thật, gọi Cloudflare Workers AI theo từng vai trò.
-- Quy trình: Director → Writer → Editor → Researcher → Video Director → Voice/Sound → Video Editor → Publisher → Analyst.
-- Dashboard hiển thị tiến độ và kết quả.
-- Không cần API key của bên thứ ba.
+1. ĐÃ CÓ TRONG REPOSITORY
+- worker.js: giao diện web và 9 AI Agent.
+- wrangler.jsonc: cấu hình Worker và Workers AI binding tên AI.
+- .github/workflows/deploy.yml: tự deploy khi push lên main.
+- README.md: giới thiệu dự án.
 
-## Cần làm một lần trên Cloudflare
-1. Mở https://dash.cloudflare.com/ và chọn **Workers & Pages**.
-2. Mở Worker đang chạy tại `dark-story-ai-studio.toutec-co-jp.workers.dev`.
-3. Chọn **Edit code** (hoặc **Quick edit**).
-4. Mở file `worker.js` trong repository này, sao chép toàn bộ nội dung, dán đè mã hiện tại.
-5. Chọn **Deploy** / **Save and deploy**.
-6. Mở Worker → **Settings** → **Bindings** → **Add** → **Workers AI**.
-7. Đặt **Variable name** chính xác là `AI`, lưu và deploy nếu Cloudflare yêu cầu.
-8. Kiểm tra `/api/health` và xác nhận JSON có `"ai": true`.
+2. CẦN THỰC HIỆN MỘT LẦN ĐỂ KẾT NỐI GITHUB VỚI CLOUDFLARE
 
-## Chi phí và giới hạn
-Workers AI có hạn mức miễn phí và giá có thể thay đổi. Theo dõi mục Workers AI > Usage trong Dashboard. Không bật thanh toán hoặc nâng cấp gói nếu chưa được chủ dự án cho phép.
+A. Tạo Cloudflare API Token
+1. Mở Cloudflare Dashboard: https://dash.cloudflare.com/
+2. Vào My Profile / API Tokens (hoặc Account API Tokens).
+3. Chọn Create Token.
+4. Chọn template Edit Cloudflare Workers.
+5. Giới hạn quyền trong đúng Cloudflare account dùng cho Worker.
+6. Tạo token và sao chép token ngay lúc được hiển thị. Không gửi token trong chat, không commit vào GitHub.
 
-Model mặc định: `@cf/zai-org/glm-4.7-flash`. Nếu Cloudflare báo model không khả dụng, cần đổi sang model đang được hỗ trợ trong Workers AI model catalog.
+B. Lấy Cloudflare Account ID
+1. Mở Cloudflare Dashboard.
+2. Chọn đúng tài khoản chứa Worker.
+3. Tìm Account ID trong trang Overview hoặc phần thông tin tài khoản.
+4. Sao chép Account ID.
 
-## Giới hạn rõ ràng
-- Bản này chưa có cơ sở dữ liệu lưu lịch sử lâu dài.
-- Chưa tạo file video/giọng nói, chưa tự đăng YouTube/TikTok.
-- Nghiên cứu web độc lập chưa được kết nối; Researcher chỉ đánh giá và đánh dấu thông tin cần nguồn, không được coi là kiểm chứng sự kiện.
-- Không tự động xuất bản. Người dùng cần kiểm tra kịch bản và bản quyền trước.
+C. Lưu 2 giá trị vào GitHub Secrets
+1. Mở repository: https://github.com/sdfsfsdfssssf/dark-story-ai-studio
+2. Chọn Settings → Secrets and variables → Actions.
+3. Chọn New repository secret.
+4. Tạo secret tên CLOUDFLARE_API_TOKEN, dán token Cloudflare.
+5. Tạo secret thứ hai tên CLOUDFLARE_ACCOUNT_ID, dán Account ID.
+6. Không tạo biến thường (Variables); phải dùng Repository secrets.
 
-## Bảo mật
-Không đặt API token, mật khẩu, cookie hay thông tin đăng nhập trong `worker.js` hoặc trong giao diện trình duyệt.
+3. CHẠY DEPLOY
+1. Mở tab Actions của repository.
+2. Chọn workflow Deploy DARK STORY AI STUDIO.
+3. Chọn Run workflow → Run workflow.
+4. Chờ job Deploy Worker to Cloudflare hoàn tất màu xanh.
+
+Từ những lần sau, mỗi commit/push vào nhánh main sẽ tự deploy.
+
+4. KIỂM TRA SAU KHI DEPLOY
+Mở:
+https://dark-story-ai-studio.toutec-co-jp.workers.dev/api/health
+
+Nếu thấy "ai": true là Workers AI binding đã được nhận. Sau đó mở:
+https://dark-story-ai-studio.toutec-co-jp.workers.dev
+
+5. CHI PHÍ VÀ GIỚI HẠN
+Workers AI sử dụng hạn mức tài khoản và có thể tính phí theo chính sách Cloudflare hiện hành. Theo dõi usage trong Dashboard. Không tự nâng cấp gói hoặc bật thanh toán nếu chưa được chủ dự án cho phép.
+
+6. GIỚI HẠN PHIÊN BẢN
+- Chưa lưu lịch sử vào cơ sở dữ liệu.
+- Chưa tự tạo file video hoặc âm thanh.
+- Chưa có nghiên cứu web với nguồn trích dẫn độc lập.
+- Chưa tự động đăng YouTube/TikTok.
+- Phải kiểm tra nội dung AI và quyền sử dụng trước khi xuất bản.
+
+BẢO MẬT: Không gửi API token, mật khẩu, cookie hoặc mã 2FA trong cuộc trò chuyện. Tạo và lưu token trực tiếp trong Cloudflare và GitHub Secrets.
